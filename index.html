@@ -51,6 +51,7 @@ select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background
   <aside class="rail">
     <h2>1 · Pressure data</h2>
     <label>Foot pattern <select id="preset"></select></label>
+    <label>Real person — CAD WALK dataset (55 adults, Booth et al. 2018) <select id="cw"><option value="">— choose a person —</option></select><small class="note">median of 48 measured steps per person; body mass and foot length are filled in from the dataset</small></label>
     <label>Or upload your own map <input type="file" id="upload" accept=".csv,image/png,image/jpeg"><small class="note">CSV matrix in kPa (rows along the foot) or a grayscale image (white = 400 kPa).</small></label>
     <h2>2 · The person</h2>
     <label>Body mass <span class="v" id="massV">70 kg</span><input type="range" id="mass" min="40" max="130" value="70"></label>
@@ -203,11 +204,14 @@ const PRESETS=[['normal','normal foot'],['flat_foot','flat foot — midfoot load
 const S={preset:'normal',mass:70,foot:255,activity:'walking',mode:'comfort',iteration:3,material:'TPU85A',vox:1.2,custom:null};
 const $=id=>document.getElementById(id);
 const sel=$('preset'); for(const[k,n]of PRESETS){const o=document.createElement('option');o.value=k;o.textContent=n;sel.appendChild(o);}
-sel.onchange=()=>{S.preset=sel.value;S.custom=null;schedule();};
+sel.onchange=()=>{S.preset=sel.value;S.custom=null;cwSel.value='';schedule();};
+const cwSel=$('cw'); let CW=null;
+fetch('cadwalk.json').then(r=>r.ok?r.json():null).then(j=>{if(!j){cwSel.parentElement.style.display='none';return;}CW={};for(const k in j){const o=[];for(const v of j[k].map){if(v<0)for(let i=0;i<-v;i++)o.push(0);else o.push(v);}CW[k]={label:j[k].label,mass:j[k].mass,len:j[k].len,P:o};const op=document.createElement('option');op.value=k;op.textContent=j[k].label;cwSel.appendChild(op);}}).catch(()=>{cwSel.parentElement.style.display='none';});
+cwSel.onchange=()=>{const k=cwSel.value;if(!k||!CW){S.custom=null;schedule();return;}const c=CW[k];S.custom={ny:63,nx:27,P:Float32Array.from(c.P),cw:k,refMass:c.mass};S.mass=c.mass;$('mass').value=c.mass;$('massV').textContent=c.mass+' kg';S.foot=c.len;$('foot').value=c.len;$('footV').textContent=c.len+' mm';schedule();};
 $('material').onchange=e=>{S.material=e.target.value;schedule();};
 for(const[id,key,fmt]of[['mass','mass',v=>v+' kg'],['foot','foot',v=>v+' mm'],['vox','vox',v=>v+' mm']]){const el=$(id);el.oninput=()=>{S[key]=+el.value;$(id+'V').textContent=fmt(el.value);schedule();};}
 for(const id of['activity','mode','iteration']){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');S[id]=id==='iteration'?+b.dataset.v:b.dataset.v;schedule();});}
-$('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+$('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;cwSel.value='';
   if(/\.csv$/i.test(f.name)){const txt=await f.text();const rows=txt.trim().split(/\r?\n/).map(r=>r.split(/[,;\t]/).map(Number));const ny=rows.length,nx=rows[0].length;S.custom={ny,nx,P:Float32Array.from(rows.flat().map(v=>isFinite(v)&&v>0?v:0))};}
   else{const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const c=document.createElement('canvas');const nx=Math.min(60,img.width),ny=Math.round(img.height*nx/img.width);c.width=nx;c.height=ny;const g=c.getContext('2d');g.drawImage(img,0,0,nx,ny);const d=g.getImageData(0,0,nx,ny).data;const P=new Float32Array(nx*ny);for(let i=0;i<nx*ny;i++){const y=ny-1-Math.floor(i/nx),x=i%nx,q=(y*nx+x)*4;P[i]=(d[q]+d[q+1]+d[q+2])/3/255*400;}S.custom={ny,nx,P};}
   $('hud').textContent='custom map: '+S.custom.ny+' × '+S.custom.nx;schedule();};
@@ -233,7 +237,7 @@ function showMesh(m,rlo,rhi){if(!HAS3D)return;if(meshObj){scene.remove(meshObj);
 function currentPressure(){let ny=NY,nx=NX,P;
   if(S.custom){ny=S.custom.ny;nx=S.custom.nx;P=Float32Array.from(S.custom.P);}else P=Float32Array.from(MAPS[S.preset]);
   const cell=S.foot/ny;                                                // keep the grid, scale the cell so the foot has the chosen length
-  const k=(S.mass/70)*K_ACT[S.activity]; for(let i=0;i<P.length;i++)P[i]*=k; return{P,ny,nx,cell};}
+  const k=(S.mass/((S.custom&&S.custom.refMass)||70))*K_ACT[S.activity];   // measured maps are scaled relative to the measured person's own mass for(let i=0;i<P.length;i++)P[i]*=k; return{P,ny,nx,cell};}
 function drawMap(id,A,ny,nx,foot,cmap,lo,hi){const c=$(id);c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,q=((ny-1-y)*nx+x)*4;if(!foot[i]){im.data[q+3]=0;continue;}const t=(A[i]-lo)/(hi-lo+1e-9);const col=cmap(t);im.data[q]=col[0]*255;im.data[q+1]=col[1]*255;im.data[q+2]=col[2]*255;im.data[q+3]=255;}
   g.putImageData(im,0,0);}
@@ -254,7 +258,7 @@ async function run(){if(busy){pending=true;return;}busy=true;$('dl').disabled=tr
   busy=false; if(pending){pending=false;run();}}
 // ---------------- download: artifact viewer -> downloads capability (zip); plain web page -> direct STL link
 let dlCap=null; (async()=>{try{if(window.claude&&window.claude.use){dlCap=await claude.use('downloads');}}catch(e){dlCap=null;}})();
-$('dl').onclick=async()=>{if(!lastMesh)return;const name=`insole_${S.preset}_${S.mode}_it${S.iteration}_${S.mass}kg`;const stl=toSTL(lastMesh);const note=$('dlnote');
+$('dl').onclick=async()=>{if(!lastMesh)return;const name=`insole_${S.custom&&S.custom.cw?('cadwalk_'+S.custom.cw):S.preset}_${S.mode}_it${S.iteration}_${S.mass}kg`;const stl=toSTL(lastMesh);const note=$('dlnote');
   if(dlCap){try{await dlCap.save({filename:name+'.zip',data:zipOne(name+'.stl',stl)});note.textContent='Saved '+name+'.zip (contains the STL).';}catch(e){note.textContent=e&&e.code==='declined'?'Download cancelled.':'Could not save here ('+(e&&e.code||'unavailable')+'). Open the page on a computer to download.';}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([stl],{type:'model/stl'}));a.download=name+'.stl';document.body.appendChild(a);a.click();a.remove();note.textContent='Downloaded '+name+'.stl'}};
 resize(); run();

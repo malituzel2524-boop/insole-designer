@@ -206,7 +206,7 @@ const $=id=>document.getElementById(id);
 const sel=$('preset'); for(const[k,n]of PRESETS){const o=document.createElement('option');o.value=k;o.textContent=n;sel.appendChild(o);}
 sel.onchange=()=>{S.preset=sel.value;S.custom=null;cwSel.value='';schedule();};
 const cwSel=$('cw'); let CW=null;
-fetch('cadwalk.json').then(r=>r.ok?r.json():null).then(j=>{if(!j){cwSel.parentElement.style.display='none';return;}CW={};for(const k in j){const o=[];for(const v of j[k].map){if(v<0)for(let i=0;i<-v;i++)o.push(0);else o.push(v);}CW[k]={label:j[k].label,mass:j[k].mass,len:j[k].len,P:o};const op=document.createElement('option');op.value=k;op.textContent=j[k].label;cwSel.appendChild(op);}}).catch(()=>{cwSel.parentElement.style.display='none';});
+fetch('cadwalk.json').then(r=>r.ok?r.json():null).then(async j=>{if(!j)throw 0;const bin=Uint8Array.from(atob(j.z),c=>c.charCodeAt(0));const ds=new DecompressionStream('deflate');const buf=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(ds)).arrayBuffer());const n=j.ny*j.nx;CW={};j.keys.forEach((k,i)=>{const o=new Float32Array(n);for(let q=0;q<n;q++)o[q]=buf[i*n+q]*j.scale;const m=j.meta[k];CW[k]={label:m.label,mass:m.mass,len:m.len,P:o};const op=document.createElement('option');op.value=k;op.textContent=m.label;cwSel.appendChild(op);});}).catch(()=>{cwSel.parentElement.style.display='none';});
 cwSel.onchange=()=>{const k=cwSel.value;if(!k||!CW){S.custom=null;schedule();return;}const c=CW[k];S.custom={ny:63,nx:27,P:Float32Array.from(c.P),cw:k,refMass:c.mass};S.mass=c.mass;$('mass').value=c.mass;$('massV').textContent=c.mass+' kg';S.foot=c.len;$('foot').value=c.len;$('footV').textContent=c.len+' mm';schedule();};
 $('material').onchange=e=>{S.material=e.target.value;schedule();};
 for(const[id,key,fmt]of[['mass','mass',v=>v+' kg'],['foot','foot',v=>v+' mm'],['vox','vox',v=>v+' mm']]){const el=$(id);el.oninput=()=>{S[key]=+el.value;$(id+'V').textContent=fmt(el.value);schedule();};}
@@ -237,7 +237,7 @@ function showMesh(m,rlo,rhi){if(!HAS3D)return;if(meshObj){scene.remove(meshObj);
 function currentPressure(){let ny=NY,nx=NX,P;
   if(S.custom){ny=S.custom.ny;nx=S.custom.nx;P=Float32Array.from(S.custom.P);}else P=Float32Array.from(MAPS[S.preset]);
   const cell=S.foot/ny;                                                // keep the grid, scale the cell so the foot has the chosen length
-  const k=(S.mass/((S.custom&&S.custom.refMass)||70))*K_ACT[S.activity];   // measured maps are scaled relative to the measured person's own mass for(let i=0;i<P.length;i++)P[i]*=k; return{P,ny,nx,cell};}
+  const k=(S.mass/((S.custom&&S.custom.refMass)||70))*K_ACT[S.activity]; for(let i=0;i<P.length;i++)P[i]*=k; return{P,ny,nx,cell};}
 function drawMap(id,A,ny,nx,foot,cmap,lo,hi){const c=$(id);c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const i=y*nx+x,q=((ny-1-y)*nx+x)*4;if(!foot[i]){im.data[q+3]=0;continue;}const t=(A[i]-lo)/(hi-lo+1e-9);const col=cmap(t);im.data[q]=col[0]*255;im.data[q+1]=col[1]*255;im.data[q+2]=col[2]*255;im.data[q+3]=255;}
   g.putImageData(im,0,0);}

@@ -3,7 +3,7 @@
 MANU 453 · Assignment 3 "Printing data" · Team **The Middle**
 
 **Live web tool (no install):** https://malituzel2524-boop.github.io/insole-designer/
-Pick a foot pattern, set body mass / foot length / activity, choose the iteration → the 3D lattice redraws in the browser, download the STL.
+Pick a real person from the CAD WALK dataset (or a foot pattern), set body mass / foot length / activity, choose the iteration → the 3D lattice redraws in the browser, download the STL.
 
 ## What is in this repo
 
@@ -13,6 +13,9 @@ Pick a foot pattern, set body mass / foot length / activity, choose the iteratio
 | `pressure_to_lattice.py` | the same method as a Python script, higher resolution, for the printed parts |
 | `app.py` | Streamlit version of the tool (`streamlit run app.py`) |
 | `MUN104L.csv` | pressure template of 104 people (Pataky et al. 2011), 63 × 27 cells, 4 mm, kPa |
+| `cadwalk.json` | measured plantar-pressure maps from the **CAD WALK** dataset (Booth et al. 2018, Zenodo 1265420, CC BY-NC-SA): the mean of 55 healthy adults + 14 individual people (median peak-pressure map of 48 steps each), 63 × 27 cells, 4 mm, kPa/4 run-length coded |
+| `cadwalk_mean.csv` | the CAD WALK mean map as a plain CSV (kPa) — input for the Python script |
+| `cadwalk_extract.py` | how the maps were made from the raw NIfTI files (peak over time, heel-to-toe by centre-of-pressure direction, left feet mirrored, resampled to the 4 mm grid) |
 | `feet/*.csv` | example feet made from the template by re-weighting regions (normal, flat foot, high arch, heel pain, forefoot hotspot, big-toe overload) |
 
 ## How the design works
@@ -31,6 +34,7 @@ Pick a foot pattern, set body mass / foot length / activity, choose the iteratio
     pip install numpy scipy scikit-image trimesh matplotlib pillow
     python pressure_to_lattice.py MUN104L.csv --cell-mm 4 --foot-len 255 --mass 70 --activity walking --mode comfort --iteration 3 --out normal_it3
     python pressure_to_lattice.py feet/heel_pain.csv --cell-mm 4 --mode comfort --iteration 3 --out heel_pain
+    python pressure_to_lattice.py cadwalk_mean.csv --cell-mm 4 --foot-len 255 --mass 70 --activity walking --iteration 3 --out cadwalk_mean_it3
 
 Outputs: `<out>.stl`, `<out>_maps.png`, `<out>_report.json`.
 

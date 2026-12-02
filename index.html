@@ -291,7 +291,7 @@ async function run(){if(busy){pending=true;return;}busy=true;$('dl').disabled=tr
   try{const{P,ny,nx,cell}=currentPressure(); const levels=[12,9,6];
     const D=designMaps(P,ny,nx,S.mode,S.material,S.iteration,levels,0.8,1.8,10);
     if(D.error){hud.textContent=D.error;busy=false;return;}
-    drawMap('cP',D.Pf,ny,nx,D.foot,inferno,0,D.rep.p_max); drawMap('cL',D.L,ny,nx,D.foot,t=>viridisR(1-t),6,12); drawMap('cT',D.t,ny,nx,D.foot,t=>viridisR(1-t),0.8,1.8); drawMap('cR',D.rho,ny,nx,D.foot,viridisR,D.rep.rho[0],D.rep.rho[1]);
+    drawMap('cP',D.Pf,ny,nx,D.foot,inferno,0,D.rep.p_max); drawMap('cL',D.L,ny,nx,D.foot,t=>viridisR(1-t),5,10); drawMap('cT',D.t,ny,nx,D.foot,t=>viridisR(t),0.8,1.8); drawMap('cR',D.rho,ny,nx,D.foot,viridisR,D.rep.rho[0],D.rep.rho[1]);
     const t0=performance.now(); const m=buildMesh(D,ny,nx,cell,10,S.vox,levels,p=>{$('prog').style.width=(p*100).toFixed(0)+'%';});
     const vol=meshVolume(m)/1000; lastMesh=m; showMesh(m,0.28,0.52); if(HAS3D)ctrl.target.set(nx*cell/2,ny*cell/2,5);
     const r=D.rep; $('stats').innerHTML=[['peak pressure',r.p_max+' kPa'],['cell size',r.cell[0].toFixed(0)+'–'+r.cell[1].toFixed(0)+' mm'],['wall',r.wall[0].toFixed(2)+'–'+r.wall[1].toFixed(2)+' mm'],['stiffness E*',r.E[0].toFixed(1)+'–'+r.E[1].toFixed(1)+' MPa'],['sinks at the peak',r.defl_peak.toFixed(1)+' mm'],['TPU',Math.round(vol*1.2)+' g']].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('');

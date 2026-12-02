@@ -59,7 +59,7 @@ select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background
     <label>Activity <div class="seg" id="activity"><button data-v="standing">standing</button><button data-v="walking" aria-pressed="true">walking</button><button data-v="running">running</button></div></label>
     <h2>3 · The design</h2>
     <label>Goal <div class="seg" id="mode"><button data-v="comfort" aria-pressed="true">comfort</button><button data-v="support">support</button></div><small class="note">comfort: soft under the peaks · support: stiff under the peaks</small></label>
-    <label>Iteration <div class="seg" id="iteration"><button data-v="1">1 one lattice</button><button data-v="2">2 wall</button><button data-v="3" aria-pressed="true">3 wall + cell</button></div><small class="note">1: one lattice, thicker walls everywhere when the pressure rises · 2: wall thickness follows the pressure · 3: wall thickness and cell size follow the pressure (finer cells under the peaks)</small></label>
+    <label>Iteration <div class="seg" id="iteration"><button data-v="1">1 wall</button><button data-v="2">2 wall + cell</button><button data-v="3" aria-pressed="true">3 + height</button></div><small class="note">1: wall thickness follows the pressure · 2: wall thickness and cell size follow the pressure (finer cells under the peaks) · 3: as 2, and the insole is thicker under the peaks (10 → 13.5 mm)</small></label>
     <label>Material <select id="material"><option>TPU85A</option><option>TPU90A</option><option>TPU95A</option></select></label>
     <label>Resolution <span class="v" id="voxV">0.6 mm</span><input type="range" id="vox" min="0.4" max="1.0" step="0.05" value="0.6"><small class="note">0.4–0.5 mm for the STL you print · 0.6 mm is fast</small></label>
     <div class="prog"><i id="prog"></i></div>
@@ -90,7 +90,7 @@ const MAPS={};for(const k in _R){const o=[];for(const v of _R[k]){if(v<0)for(let
 // whole cells through the height, 1 mm bottom plate, 1.2 mm perimeter wall, rounded top edge, rounded cut edges.
 const MC_TABLE=[[],[3,8,0],[0,9,1],[3,8,9,3,9,1],[1,10,2],[3,8,0,1,10,2],[0,9,10,0,10,2],[3,8,9,3,9,10,3,10,2],[2,11,3],[0,2,11,0,11,8],[2,11,3,0,9,1],[9,1,2,9,2,11,9,11,8],[1,10,11,1,11,3],[0,1,10,0,10,11,0,11,8],[0,9,10,0,10,11,0,11,3],[9,10,11,9,11,8],[8,7,4],[3,7,4,3,4,0],[8,7,4,0,9,1],[3,7,4,3,4,9,3,9,1],[8,7,4,1,10,2],[3,7,4,3,4,0,1,10,2],[8,7,4,0,9,10,0,10,2],[3,7,4,3,4,9,3,9,10,3,10,2],[8,7,4,11,3,2],[4,0,2,4,2,11,4,11,7],[8,7,4,11,3,2,0,9,1],[4,9,1,4,1,2,4,2,11,4,11,7],[8,7,4,11,3,1,11,1,10],[4,0,1,4,1,10,4,10,11,4,11,7],[8,7,4,11,3,0,11,0,9,11,9,10],[4,9,10,4,10,11,4,11,7],[5,9,4],[3,8,0,5,9,4],[0,4,5,0,5,1],[3,8,4,3,4,5,3,5,1],[1,10,2,5,9,4],[3,8,0,1,10,2,5,9,4],[0,4,5,0,5,10,0,10,2],[3,8,4,3,4,5,3,5,10,3,10,2],[2,11,3,5,9,4],[0,2,11,0,11,8,5,9,4],[2,11,3,0,4,5,0,5,1],[4,5,1,4,1,2,4,2,11,4,11,8],[1,10,11,1,11,3,5,9,4],[0,1,10,0,10,11,0,11,8,5,9,4],[0,4,5,0,5,10,0,10,11,0,11,3],[4,5,10,4,10,11,4,11,8],[8,7,5,8,5,9],[3,7,5,3,5,9,3,9,0],[8,7,5,8,5,1,8,1,0],[3,7,5,3,5,1],[8,7,5,8,5,9,1,10,2],[3,7,5,3,5,9,3,9,0,1,10,2],[8,7,5,8,5,10,8,10,2,8,2,0],[3,7,5,3,5,10,3,10,2],[8,7,5,8,5,9,11,3,2],[5,9,0,5,0,2,5,2,11,5,11,7],[8,7,5,8,5,1,8,1,0,11,3,2],[5,1,2,5,2,11,5,11,7],[8,7,5,8,5,9,11,3,1,11,1,10],[0,1,10,0,10,11,0,11,7,0,7,5,0,5,9],[5,10,11,5,11,3,5,3,0,5,0,8,5,8,7],[5,10,11,5,11,7],[6,10,5],[3,8,0,6,10,5],[6,10,5,9,1,0],[3,8,9,3,9,1,6,10,5],[1,5,6,1,6,2],[3,8,0,1,5,6,1,6,2],[0,9,5,0,5,6,0,6,2],[3,8,9,3,9,5,3,5,6,3,6,2],[2,11,3,6,10,5],[0,2,11,0,11,8,6,10,5],[2,11,3,6,10,5,9,1,0],[9,1,2,9,2,11,9,11,8,6,10,5],[1,5,6,1,6,11,1,11,3],[0,1,5,0,5,6,0,6,11,0,11,8],[0,9,5,0,5,6,0,6,11,0,11,3],[9,5,6,9,6,11,9,11,8],[8,7,4,6,10,5],[3,7,4,3,4,0,6,10,5],[8,7,4,6,10,5,9,1,0],[3,7,4,3,4,9,3,9,1,6,10,5],[8,7,4,1,5,6,1,6,2],[3,7,4,3,4,0,1,5,6,1,6,2],[8,7,4,0,9,5,0,5,6,0,6,2],[3,7,4,3,4,9,3,9,5,3,5,6,3,6,2],[8,7,4,11,3,2,6,10,5],[4,0,2,4,2,11,4,11,7,6,10,5],[8,7,4,11,3,2,6,10,5,9,1,0],[4,9,1,4,1,2,4,2,11,4,11,7,6,10,5],[8,7,4,11,3,1,11,1,5,11,5,6],[0,1,5,0,5,6,0,6,11,0,11,7,0,7,4],[8,7,4,11,3,0,11,0,9,11,9,5,11,5,6],[9,5,6,9,6,11,9,11,7,9,7,4],[6,10,9,6,9,4],[3,8,0,6,10,9,6,9,4],[6,10,1,6,1,0,6,0,4],[3,8,4,3,4,6,3,6,10,3,10,1],[1,9,4,1,4,6,1,6,2],[3,8,0,1,9,4,1,4,6,1,6,2],[0,4,6,0,6,2],[3,8,4,3,4,6,3,6,2],[2,11,3,6,10,9,6,9,4],[0,2,11,0,11,8,6,10,9,6,9,4],[2,11,3,6,10,1,6,1,0,6,0,4],[4,6,10,4,10,1,4,1,2,4,2,11,4,11,8],[1,9,4,1,4,6,1,6,11,1,11,3],[1,9,4,1,4,6,1,6,11,1,11,8,1,8,0],[0,4,6,0,6,11,0,11,3],[4,6,11,4,11,8],[8,7,6,8,6,10,8,10,9],[3,7,6,3,6,10,3,10,9,3,9,0],[8,7,6,8,6,10,8,10,1,8,1,0],[3,7,6,3,6,10,3,10,1],[8,7,6,8,6,2,8,2,1,8,1,9],[7,6,2,7,2,1,7,1,9,7,9,0,7,0,3],[8,7,6,8,6,2,8,2,0],[3,7,6,3,6,2],[8,7,6,8,6,10,8,10,9,11,3,2],[9,0,2,9,2,11,9,11,7,9,7,6,9,6,10],[8,7,6,8,6,10,8,10,1,8,1,0,11,3,2],[1,2,11,1,11,7,1,7,6,1,6,10],[6,11,3,6,3,1,6,1,9,6,9,8,6,8,7],[6,11,7,1,9,0],[6,11,3,6,3,0,6,0,8,6,8,7],[6,11,7],[7,11,6],[7,11,6,3,8,0],[7,11,6,0,9,1],[7,11,6,3,8,9,3,9,1],[7,11,6,10,2,1],[7,11,6,3,8,0,10,2,1],[7,11,6,10,2,0,10,0,9],[7,11,6,3,8,9,3,9,10,3,10,2],[2,6,7,2,7,3],[0,2,6,0,6,7,0,7,8],[2,6,7,2,7,3,0,9,1],[9,1,2,9,2,6,9,6,7,9,7,8],[1,10,6,1,6,7,1,7,3],[0,1,10,0,10,6,0,6,7,0,7,8],[0,9,10,0,10,6,0,6,7,0,7,3],[9,10,6,9,6,7,9,7,8],[8,11,6,8,6,4],[3,11,6,3,6,4,3,4,0],[8,11,6,8,6,4,0,9,1],[3,11,6,3,6,4,3,4,9,3,9,1],[8,11,6,8,6,4,10,2,1],[3,11,6,3,6,4,3,4,0,10,2,1],[8,11,6,8,6,4,10,2,0,10,0,9],[3,11,6,3,6,4,3,4,9,3,9,10,3,10,2],[2,6,4,2,4,8,2,8,3],[2,6,4,2,4,0],[2,6,4,2,4,8,2,8,3,0,9,1],[2,6,4,2,4,9,2,9,1],[1,10,6,1,6,4,1,4,8,1,8,3],[4,0,1,4,1,10,4,10,6],[10,6,4,10,4,8,10,8,3,10,3,0,10,0,9],[4,9,10,4,10,6],[7,11,6,5,9,4],[7,11,6,3,8,0,5,9,4],[7,11,6,0,4,5,0,5,1],[7,11,6,3,8,4,3,4,5,3,5,1],[7,11,6,10,2,1,5,9,4],[7,11,6,3,8,0,10,2,1,5,9,4],[7,11,6,10,2,0,10,0,4,10,4,5],[7,11,6,3,8,4,3,4,5,3,5,10,3,10,2],[2,6,7,2,7,3,5,9,4],[0,2,6,0,6,7,0,7,8,5,9,4],[2,6,7,2,7,3,0,4,5,0,5,1],[1,2,6,1,6,7,1,7,8,1,8,4,1,4,5],[1,10,6,1,6,7,1,7,3,5,9,4],[0,1,10,0,10,6,0,6,7,0,7,8,5,9,4],[0,4,5,0,5,10,0,10,6,0,6,7,0,7,3],[10,6,7,10,7,8,10,8,4,10,4,5],[8,11,6,8,6,5,8,5,9],[3,11,6,3,6,5,3,5,9,3,9,0],[8,11,6,8,6,5,8,5,1,8,1,0],[3,11,6,3,6,5,3,5,1],[8,11,6,8,6,5,8,5,9,10,2,1],[3,11,6,3,6,5,3,5,9,3,9,0,10,2,1],[8,11,6,8,6,5,8,5,10,8,10,2,8,2,0],[3,11,6,3,6,5,3,5,10,3,10,2],[2,6,5,2,5,9,2,9,8,2,8,3],[2,6,5,2,5,9,2,9,0],[6,5,1,6,1,0,6,0,8,6,8,3,6,3,2],[2,6,5,2,5,1],[6,5,9,6,9,8,6,8,3,6,3,1,6,1,10],[0,1,10,0,10,6,0,6,5,0,5,9],[0,8,3,5,10,6],[5,10,6],[7,11,10,7,10,5],[7,11,10,7,10,5,3,8,0],[7,11,10,7,10,5,9,1,0],[7,11,10,7,10,5,3,8,9,3,9,1],[7,11,2,7,2,1,7,1,5],[7,11,2,7,2,1,7,1,5,3,8,0],[7,11,2,7,2,0,7,0,9,7,9,5],[2,3,8,2,8,9,2,9,5,2,5,7,2,7,11],[2,10,5,2,5,7,2,7,3],[0,2,10,0,10,5,0,5,7,0,7,8],[2,10,5,2,5,7,2,7,3,9,1,0],[2,10,5,2,5,7,2,7,8,2,8,9,2,9,1],[1,5,7,1,7,3],[0,1,5,0,5,7,0,7,8],[0,9,5,0,5,7,0,7,3],[9,5,7,9,7,8],[8,11,10,8,10,5,8,5,4],[3,11,10,3,10,5,3,5,4,3,4,0],[8,11,10,8,10,5,8,5,4,9,1,0],[3,11,10,3,10,5,3,5,4,3,4,9,3,9,1],[8,11,2,8,2,1,8,1,5,8,5,4],[11,2,1,11,1,5,11,5,4,11,4,0,11,0,3],[11,2,0,11,0,9,11,9,5,11,5,4,11,4,8],[3,11,2,4,9,5],[2,10,5,2,5,4,2,4,8,2,8,3],[2,10,5,2,5,4,2,4,0],[2,10,5,2,5,4,2,4,8,2,8,3,9,1,0],[2,10,5,2,5,4,2,4,9,2,9,1],[1,5,4,1,4,8,1,8,3],[1,5,4,1,4,0],[5,4,8,5,8,3,5,3,0,5,0,9],[4,9,5],[7,11,10,7,10,9,7,9,4],[7,11,10,7,10,9,7,9,4,3,8,0],[7,11,10,7,10,1,7,1,0,7,0,4],[10,1,3,10,3,8,10,8,4,10,4,7,10,7,11],[7,11,2,7,2,1,7,1,9,7,9,4],[7,11,2,7,2,1,7,1,9,7,9,4,3,8,0],[7,11,2,7,2,0,7,0,4],[2,3,8,2,8,4,2,4,7,2,7,11],[2,10,9,2,9,4,2,4,7,2,7,3],[2,10,9,2,9,4,2,4,7,2,7,8,2,8,0],[10,1,0,10,0,4,10,4,7,10,7,3,10,3,2],[4,7,8,2,10,1],[1,9,4,1,4,7,1,7,3],[1,9,4,1,4,7,1,7,8,1,8,0],[0,4,7,0,7,3],[4,7,8],[8,11,10,8,10,9],[3,11,10,3,10,9,3,9,0],[8,11,10,8,10,1,8,1,0],[3,11,10,3,10,1],[8,11,2,8,2,1,8,1,9],[11,2,1,11,1,9,11,9,0,11,0,3],[8,11,2,8,2,0],[3,11,2],[2,10,9,2,9,8,2,8,3],[2,10,9,2,9,0],[10,1,0,10,0,8,10,8,3,10,3,2],[2,10,1],[1,9,8,1,8,3],[1,9,0],[0,8,3],[]];
 const E_S={TPU85A:12.0,TPU90A:18.0,TPU95A:25.0}, K_GYR=3.1, EPS_MAX=0.35, K_ACT={standing:0.45,walking:1.0,running:1.6};
-const T_INS=10.0, SKIN=1.0, RIM=1.2, R_TOP=1.5, LZ=T_INS-SKIN, T_MIN=0.8, T_MAX=1.8, L_SOFT=10.0, L_FINE=5.0, L_ONE=8.0;
+const DH=3.5, T_INS=10.0, SKIN=1.0, RIM=1.2, R_TOP=1.5, LZ=T_INS-SKIN, T_MIN=0.8, T_MAX=1.8, L_SOFT=10.0, L_FINE=5.0, L_ONE=8.0;
 function blur(a,ny,nx,sigma){ // separable gaussian, nearest edges
   const r=Math.ceil(3*sigma), k=[]; let s=0; for(let i=-r;i<=r;i++){const w=Math.exp(-i*i/(2*sigma*sigma)); k.push(w); s+=w;} for(let i=0;i<k.length;i++)k[i]/=s;
   const t=new Float32Array(ny*nx), o=new Float32Array(ny*nx);
@@ -107,9 +107,9 @@ function convexFootprint(P,ny,nx,thr){ // convex hull of loaded cells (dilated b
   return m;
 }
 // design: density from the pressure (Gibson-Ashby, no bottoming-out at the peak), then the geometry of each iteration
-//  it1: one lattice everywhere (8 mm cells), one wall = what the peak needs -> thicker for everyone when the pressure rises
-//  it2: 8 mm cells, wall follows the pressure
-//  it3: wall AND cell size follow the pressure: finer cells (10 -> 5 mm) and thinner walls under the peaks
+//  it1: 8 mm cells, the wall thickness follows the pressure (thin = soft under the peaks)
+//  it2: wall AND cell size follow the pressure: finer cells (10 -> 5 mm) and thinner walls under the peaks
+//  it3: it2 + the insole height follows the pressure: 10 mm -> 13.5 mm under the peaks (more cushioning travel)
 function designMaps(P,ny,nx,mode,material,iteration){
   const Es=E_S[material]; let pmax0=0; for(const v of P)pmax0=Math.max(pmax0,v);
   const foot=convexFootprint(P,ny,nx,0.03*pmax0); const Pf=blur(P,ny,nx,1.0); let pMax=0;
@@ -118,18 +118,19 @@ function designMaps(P,ny,nx,mode,material,iteration){
   if(rhoMin>=rhoMax) return {error:`peak ${pMax.toFixed(0)} kPa needs density ${rhoMin.toFixed(2)} ≥ printable max ${rhoMax.toFixed(2)} — choose a stiffer material`};
   const n=ny*nx, rho=new Float32Array(n), L=new Float32Array(n), t=new Float32Array(n), E=new Float32Array(n), defl=new Float32Array(n);
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), leff=l=>Math.cbrt(l*l*LZ); let sumP=0,cnt=0;
-  const t1=clamp(0.5*(rhoMin+rhoMax)*leff(L_ONE)/K_GYR,T_MIN,T_MAX);   // one wall for the whole insole, set by the peak pressure
   for(let i=0;i<n;i++){
     const ph=clamp(Pf[i]/pMax,0,1); let r=mode==='comfort'?rhoMax-(rhoMax-rhoMin)*ph:rhoMin+(rhoMax-rhoMin)*ph; if(!foot[i])r=rhoMax;
     let Li,ti;
-    if(iteration===1){Li=L_ONE;ti=t1;}
-    else if(iteration===2){Li=L_ONE;ti=clamp(r*leff(Li)/K_GYR,T_MIN,T_MAX);}
+    if(iteration===1){Li=L_ONE;ti=clamp(r*leff(Li)/K_GYR,T_MIN,T_MAX);}
     else{Li=foot[i]?L_SOFT-(L_SOFT-L_FINE)*ph:L_SOFT;ti=clamp(r*leff(Li)/K_GYR,T_MIN,T_MAX);}
     const re=Math.min(K_GYR*ti/leff(Li),0.6); rho[i]=re;L[i]=Li;t[i]=ti;E[i]=Es*re*re;defl[i]=(Pf[i]/1000)/E[i]*LZ; if(foot[i]){sumP+=Pf[i];cnt++;}
   }
+  const Hm=new Float32Array(n).fill(T_INS);
+  if(iteration===3){const sm=blur(Float32Array.from(Pf,v=>v/pMax),ny,nx,2.0);let mx=0;for(let i=0;i<n;i++)if(foot[i])mx=Math.max(mx,sm[i]);for(let i=0;i<n;i++)Hm[i]=T_INS+DH*Math.min(1,sm[i]/Math.max(mx,1e-6));}
+  for(let i=0;i<n;i++){const lz=Hm[i]-SKIN;defl[i]=(Pf[i]/1000)/E[i]*lz;}
   const inF=a=>{let lo=1e9,hi=-1e9;for(let i=0;i<a.length;i++)if(foot[i]){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return[lo,hi];};
   const dm=[];for(let i=0;i<n;i++)if(foot[i])dm.push(defl[i]);dm.sort((a,b)=>a-b);
-  return {Pf,foot,rho,L,t,E,defl,rep:{p_max:Math.round(pMax),p_mean:Math.round(sumP/cnt),cell:inF(L),wall:inF(t),rho:inF(rho),E:inF(E),defl_peak:inF(defl)[1],defl_median:dm[dm.length>>1]}};
+  return {Pf,foot,rho,L,t,E,defl,H:Hm,rep:{height:inF(Hm),p_max:Math.round(pMax),p_mean:Math.round(sumP/cnt),cell:inF(L),wall:inF(t),rho:inF(rho),E:inF(E),defl_peak:inF(defl)[1],defl_median:dm[dm.length>>1]}};
 }
 function chamfer(mask,W,H){const INF=1e9,d=new Float32Array(W*H);for(let i=0;i<W*H;i++)d[i]=mask[i]?INF:0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(d[i]===0)continue;let m=d[i];if(x>0)m=Math.min(m,d[i-1]+1);if(y>0){m=Math.min(m,d[i-W]+1);if(x>0)m=Math.min(m,d[i-W-1]+1.414);if(x<W-1)m=Math.min(m,d[i-W+1]+1.414);}d[i]=m;}
@@ -159,13 +160,16 @@ function buildMesh(D,ny,nx,cell,T,vox,_levels,progress){
   let fb=blur(Float32Array.from(D.foot),ny,nx,1.8);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(fb[y*nx+x]>0.3){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
   const ox=(x0-2.5)*cell, oy=(y0-2.5)*cell, Lx=(x1-x0+6)*cell, Ly=(y1-y0+6)*cell;
-  const W=Math.ceil(Lx/vox)+3, H=Math.ceil(Ly/vox)+3, Z=Math.ceil((T+1.2)/vox)+3; const X=i=>ox+(i-1)*vox, Y=j=>oy+(j-1)*vox, Zc=k=>-0.6+(k-1)*vox;
+  let Hmax=T; if(D.H)for(const v of D.H)Hmax=Math.max(Hmax,v);
+  const W=Math.ceil(Lx/vox)+3, H=Math.ceil(Ly/vox)+3, Z=Math.ceil((Hmax+1.2)/vox)+3; const X=i=>ox+(i-1)*vox, Y=j=>oy+(j-1)*vox, Zc=k=>-0.6+(k-1)*vox;
   const inside=new Uint8Array(W*H); for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=sampleMap(fb,ny,nx,X(i)/cell-0.5,Y(j)/cell-0.5);inside[j*W+i]=v>0.45?1:0;}
   const dO=chamfer(inside.map(v=>1-v),W,H), dI=chamfer(inside,W,H); let D2=new Float32Array(W*H); for(let q=0;q<W*H;q++)D2[q]=(dO[q]-dI[q])*vox;   // + outside
   D2=blur2(D2,W,H,Math.max(1,4.0/vox)); prog(0.08);
   // 2 wall + cell size on the columns
   const Lb=blur(D.L,ny,nx,1.5), tb=blur(D.t,ny,nx,1.5), rb=blur(D.rho,ny,nx,1.0);
-  const txy=new Float32Array(W*H), rxy=new Float32Array(W*H); for(let j=0;j<H;j++)for(let i=0;i<W;i++){const fx=X(i)/cell-0.5,fy=Y(j)/cell-0.5,q=j*W+i;txy[q]=sampleMap(tb,ny,nx,fx,fy);rxy[q]=sampleMap(rb,ny,nx,fx,fy);}
+  const Hb=D.H?blur(D.H,ny,nx,1.0):null;
+  const txy=new Float32Array(W*H), rxy=new Float32Array(W*H), hxy=new Float32Array(W*H); for(let j=0;j<H;j++)for(let i=0;i<W;i++){const fx=X(i)/cell-0.5,fy=Y(j)/cell-0.5,q=j*W+i;txy[q]=sampleMap(tb,ny,nx,fx,fy);rxy[q]=sampleMap(rb,ny,nx,fx,fy);hxy[q]=Hb?sampleMap(Hb,ny,nx,fx,fy):T;}
+  const hx=new Float32Array(W*H), hy=new Float32Array(W*H); for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i,i0=Math.max(0,i-1),i1=Math.min(W-1,i+1),j0=Math.max(0,j-1),j1=Math.min(H-1,j+1);hx[q]=(hxy[j*W+i1]-hxy[j*W+i0])/((i1-i0)*vox);hy[q]=(hxy[j1*W+i]-hxy[j0*W+i])/((j1-j0)*vox);}
   // 3 phase fields on a 2 mm grid (constant cell size -> exact: u = x / L)
   const hc=2.0, Wc=Math.ceil(Lx/hc)+2, Hc=Math.ceil(Ly/hc)+2, Lc=new Float64Array(Wc*Hc); let lmin=1e9,lmax=-1e9;
   for(let j=0;j<Hc;j++)for(let i=0;i<Wc;i++){const v=sampleMap(Lb,ny,nx,(ox+i*hc)/cell-0.5,(oy+j*hc)/cell-0.5);Lc[j*Wc+i]=v;lmin=Math.min(lmin,v);lmax=Math.max(lmax,v);}
@@ -188,18 +192,18 @@ function buildMesh(D,ny,nx,cell,T,vox,_levels,progress){
     su[q]=Math.sin(TP*u);cu[q]=Math.cos(TP*u);sv[q]=Math.sin(TP*v);cv[q]=Math.cos(TP*v);
     ux[q]=sampleMap(Ux,Hc,Wc,fx,fy);uy[q]=sampleMap(Uy,Hc,Wc,fx,fy);vx[q]=sampleMap(Vx,Hc,Wc,fx,fy);vy[q]=sampleMap(Vy,Hc,Wc,fx,fy);
     Lxy[q]=1/Math.sqrt(0.5*(ux[q]*ux[q]+uy[q]*uy[q]+vx[q]*vx[q]+vy[q]*vy[q]));}
-  const sw=new Float32Array(Z),cw=new Float32Array(Z); for(let k=0;k<Z;k++){sw[k]=Math.sin(TP*(Zc(k)-SKIN)/LZ);cw[k]=Math.cos(TP*(Zc(k)-SKIN)/LZ);}
   // 4 field
   const smin=(a,b,k)=>{const h=Math.min(1,Math.max(0,0.5+0.5*(b-a)/k));return b*(1-h)+a*h-k*h*(1-h);};
   const F=new Float32Array(W*H*Z);
-  for(let j=0;j<H;j++){for(let i=0;i<W;i++){const q=j*W+i,d2=D2[q],th=txy[q]/2;
+  for(let j=0;j<H;j++){for(let i=0;i<W;i++){const q=j*W+i,d2=D2[q],th=txy[q]/2,Hq=hxy[q],lz=Hq-SKIN;
       for(let k=0;k<Z;k++){const zc=Zc(k); let f;
         if(d2>2.5){f=d2;} else {
-          const g=su[q]*cv[q]+sv[q]*cw[k]+sw[k]*cu[q];
-          const gu=TP*(cu[q]*cv[q]-sw[k]*su[q]), gv=TP*(-su[q]*sv[q]+cv[q]*cw[k]), gw=TP*(-sv[q]*sw[k]+cw[k]*cu[q]);
-          const gx=gu*ux[q]+gv*vx[q], gy=gu*uy[q]+gv*vy[q], gz=gw/LZ; const dd=g/Math.max(Math.sqrt(gx*gx+gy*gy+gz*gz),0.5);
+          const w=(zc-SKIN)/lz, sw=Math.sin(TP*w), cw=Math.cos(TP*w);                 // one full cell through the local height
+          const g=su[q]*cv[q]+sv[q]*cw+sw*cu[q];
+          const gu=TP*(cu[q]*cv[q]-sw*su[q]), gv=TP*(-su[q]*sv[q]+cv[q]*cw), gw=TP*(-sv[q]*sw+cw*cu[q]);
+          const gx=gu*ux[q]+gv*vx[q]-gw*w*hx[q]/lz, gy=gu*uy[q]+gv*vy[q]-gw*w*hy[q]/lz, gz=gw/lz; const dd=g/Math.max(Math.sqrt(gx*gx+gy*gy+gz*gz),0.5);
           let s=smin(Math.abs(dd)-th,zc-SKIN,0.8); s=smin(s,-d2-RIM,0.8);
-          const qa=d2+R_TOP,qb=zc-(T-R_TOP); const top=Math.hypot(Math.max(qa,0),Math.max(qb,0))+Math.min(Math.max(qa,qb),0)-R_TOP;
+          const qa=d2+R_TOP,qb=zc-(Hq-R_TOP); const top=Math.hypot(Math.max(qa,0),Math.max(qb,0))+Math.min(Math.max(qa,qb),0)-R_TOP;
           const vol=Math.max(Math.max(top,d2),-zc);
           f=-smin(-s,-vol,0.45);}
         if(f===0)f=1e-6; if(i===0||j===0||k===0||i===W-1||j===H-1||k===Z-1)f=Math.max(f,1e-3); F[(k*H+j)*W+i]=f;}}
@@ -210,7 +214,7 @@ function buildMesh(D,ny,nx,cell,T,vox,_levels,progress){
   const edgeVert=(i,j,k,e)=>{const A=CO[ED[e][0]],B=CO[ED[e][1]];const ia=i+Math.min(A[0],B[0]),ja=j+Math.min(A[1],B[1]),ka=k+Math.min(A[2],B[2]);const ax=A[0]!==B[0]?0:A[1]!==B[1]?1:2;
     const key=3*nodeIdx(ia,ja,ka)+ax; let v=emap[key]; if(v>=0)return v;
     const fa=F[nodeIdx(ia,ja,ka)], fb=F[nodeIdx(ia+(ax===0),ja+(ax===1),ka+(ax===2))]; const t=fa/(fa-fb);
-    v=verts.length/3; verts.push(X(ia)+(ax===0?t*vox:0),Y(ja)+(ax===1?t*vox:0),Zc(ka)+(ax===2?t*vox:0)); const q=ja*W+ia; cols.push(Math.min(0.6,K_GYR*txy[q]/Math.cbrt(Lxy[q]*Lxy[q]*LZ))); emap[key]=v; return v;};
+    v=verts.length/3; verts.push(X(ia)+(ax===0?t*vox:0),Y(ja)+(ax===1?t*vox:0),Zc(ka)+(ax===2?t*vox:0)); const q=ja*W+ia; cols.push(Math.min(0.6,K_GYR*txy[q]/Math.cbrt(Lxy[q]*Lxy[q]*(hxy[q]-SKIN)))); emap[key]=v; return v;};
   for(let k=0;k<Z-1;k++){for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){
     let c=0; for(let n=0;n<8;n++){const o=CO[n];fv[n]=F[nodeIdx(i+o[0],j+o[1],k+o[2])];if(fv[n]<0)c|=1<<n;}
     if(c===0||c===255)continue; const T=MC[c]; if(!T.length)continue;
@@ -219,7 +223,12 @@ function buildMesh(D,ny,nx,cell,T,vox,_levels,progress){
       const ux_=verts[3*b]-verts[3*a],uy_=verts[3*b+1]-verts[3*a+1],uz_=verts[3*b+2]-verts[3*a+2],wx=verts[3*d]-verts[3*a],wy=verts[3*d+1]-verts[3*a+1],wz=verts[3*d+2]-verts[3*a+2];
       tris.push(a,b,d);}}
     if((k&3)===0)prog(0.65+0.3*k/Z);}
-  // light smoothing (Taubin, 2 passes) - removes the voxel ripple of surface nets
+  // keep the main body only (drops specks of a few triangles)
+  {const nv0=verts.length/3, par=new Int32Array(nv0); for(let i=0;i<nv0;i++)par[i]=i; const fd=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a];}return a;};
+   for(let i=0;i<tris.length;i+=3){const a=fd(tris[i]),b=fd(tris[i+1]),c=fd(tris[i+2]);par[b]=a;par[fd(c)]=a;}
+   const cnt=new Map(); for(let i=0;i<tris.length;i+=3){const r=fd(tris[i]);cnt.set(r,(cnt.get(r)||0)+1);} let best=-1,bc=-1; for(const[r,c]of cnt)if(c>bc){bc=c;best=r;}
+   if(cnt.size>1){const keep=[];for(let i=0;i<tris.length;i+=3)if(fd(tris[i])===best)keep.push(tris[i],tris[i+1],tris[i+2]);tris.length=0;for(const v of keep)tris.push(v);}}
+  // light smoothing (Taubin, 2 passes)
   const V3=Float32Array.from(verts), nv=V3.length/3, nb=new Array(nv); for(let i=0;i<nv;i++)nb[i]=[];
   for(let i=0;i<tris.length;i+=3){const a=tris[i],b=tris[i+1],c=tris[i+2];nb[a].push(b,c);nb[b].push(a,c);nb[c].push(a,b);}
   const step=(lam)=>{const o=new Float32Array(V3.length);for(let i=0;i<nv;i++){const L=nb[i];if(!L.length){o.set([V3[3*i],V3[3*i+1],V3[3*i+2]],3*i);continue;}let sx=0,sy=0,sz=0;for(const m of L){sx+=V3[3*m];sy+=V3[3*m+1];sz+=V3[3*m+2];}const c=L.length;
@@ -294,8 +303,8 @@ async function run(){if(busy){pending=true;return;}busy=true;$('dl').disabled=tr
     drawMap('cP',D.Pf,ny,nx,D.foot,inferno,0,D.rep.p_max); drawMap('cL',D.L,ny,nx,D.foot,t=>viridisR(1-t),5,10); drawMap('cT',D.t,ny,nx,D.foot,t=>viridisR(t),0.8,1.8); drawMap('cR',D.rho,ny,nx,D.foot,viridisR,D.rep.rho[0],D.rep.rho[1]);
     const t0=performance.now(); const m=buildMesh(D,ny,nx,cell,10,S.vox,levels,p=>{$('prog').style.width=(p*100).toFixed(0)+'%';});
     const vol=meshVolume(m)/1000; lastMesh=m; showMesh(m,0.28,0.52); if(HAS3D)ctrl.target.set(nx*cell/2,ny*cell/2,5);
-    const r=D.rep; $('stats').innerHTML=[['peak pressure',r.p_max+' kPa'],['cell size',r.cell[0].toFixed(0)+'–'+r.cell[1].toFixed(0)+' mm'],['wall',r.wall[0].toFixed(2)+'–'+r.wall[1].toFixed(2)+' mm'],['stiffness E*',r.E[0].toFixed(1)+'–'+r.E[1].toFixed(1)+' MPa'],['sinks at the peak',r.defl_peak.toFixed(1)+' mm'],['TPU',Math.round(vol*1.2)+' g']].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('');
-    if(HAS3D)hud.textContent=`${S.iteration===1?'iteration 1 · one lattice everywhere':S.iteration===2?'iteration 2 · wall follows pressure':'iteration 3 · wall + cell size follow pressure'} · ${S.mode} · ${(m.tris.length/3).toLocaleString()} triangles · ${((performance.now()-t0)/1000).toFixed(1)} s`;
+    const r=D.rep; $('stats').innerHTML=[['peak pressure',r.p_max+' kPa'],['cell size',r.cell[0].toFixed(0)+'–'+r.cell[1].toFixed(0)+' mm'],['wall',r.wall[0].toFixed(2)+'–'+r.wall[1].toFixed(2)+' mm'],['stiffness E*',r.E[0].toFixed(1)+'–'+r.E[1].toFixed(1)+' MPa'],['height',r.height[0].toFixed(0)+(r.height[1]-r.height[0]>0.2?'–'+r.height[1].toFixed(1):'')+' mm'],['sinks at the peak',r.defl_peak.toFixed(1)+' mm'],['TPU',Math.round(vol*1.2)+' g']].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('');
+    if(HAS3D)hud.textContent=`${S.iteration===1?'iteration 1 · wall follows pressure':S.iteration===2?'iteration 2 · wall + cell size follow pressure':'iteration 3 · wall + cell + height follow pressure'} · ${S.mode} · ${(m.tris.length/3).toLocaleString()} triangles · ${((performance.now()-t0)/1000).toFixed(1)} s`;
     $('prog').style.width='0'; $('dl').disabled=false;
   }catch(e){hud.textContent='error: '+e.message;console.error(e);}
   busy=false; if(pending){pending=false;run();}}

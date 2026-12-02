@@ -24,10 +24,10 @@ Pick a real person from the CAD WALK dataset (or a foot pattern), set body mass 
 2. **Pressure → lattice density.** Gibson–Ashby: `E* = Es · (ρ*)²`. Comfort mode: soft (low density) under the peaks so the load spreads; support mode: stiff under the peaks.
    Limits: the lattice must not bottom out under the peak (strain ≤ 35 %), walls ≥ 0.8 mm (two nozzle lines), lattice ≤ 50 % solid.
 3. **Density → geometry.** Sheet gyroid, `ρ* ≈ 3.1 · t / L` (t = wall, L = cell size). Three iterations:
-   - **Iteration 1** – one lattice everywhere (8 mm cells, one wall). When the pressure rises, the wall gets thicker for the whole insole – so every point gets the same stiffness.
-   - **Iteration 2** – 8 mm cells, the wall thickness follows the pressure: thin walls (soft) where the foot presses hard, thick walls (stiff) where it does not.
-   - **Iteration 3** – wall thickness **and** cell size follow the pressure: finer cells (10 → 5 mm) and thinner walls (1.6 → 0.8 mm) under the peaks. One continuous gyroid – the cell size changes smoothly (phase fields), no zones or seams.
-4. **Geometry → STL.** Distance-normalised gyroid (exact wall thickness), one full cell through the height, 1 mm bottom plate, 1.2 mm perimeter wall, rounded top edge → marching cubes → watertight binary STL, 10 mm thick.
+   - **Iteration 1** – 8 mm cells, the wall thickness follows the pressure: thin walls (soft) where the foot presses hard, thick walls (stiff) where it does not.
+   - **Iteration 2** – wall thickness **and** cell size follow the pressure: finer cells (10 → 5 mm) and thinner walls (1.6 → 0.8 mm) under the peaks. One continuous gyroid – the cell size changes smoothly (phase fields), no zones or seams.
+   - **Iteration 3** – as iteration 2, and the insole height follows the pressure: 10 mm where the foot presses little → 13.5 mm under the heel and the ball of the foot (more cushioning travel). The cells stretch with the height, so every cell stays whole.
+4. **Geometry → STL.** Distance-normalised gyroid (exact wall thickness), one full cell through the local height, 1 mm bottom plate, 1.2 mm perimeter wall, rounded top edge → marching cubes → watertight binary STL, 10–13.5 mm thick.
 
 ## Command line
 

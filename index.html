@@ -395,7 +395,8 @@ function fpPressure(A,mean63){ // CAD WALK mean map fitted to this foot (length,
     if(g/c<=0.25)continue;const fy=r0+(j/(ny-1))*(r1-r0),ii2=flip?nx-1-i:i,fx=c0+(ii2/(nx-1))*(c1-c0);
     const y0=Math.floor(fy),x0=Math.floor(fx),y1=Math.min(MY-1,y0+1),x1=Math.min(MX-1,x0+1),ay=fy-y0,ax=fx-x0;
     P[j*nx+i]=(1-ay)*((1-ax)*mean63[y0*MX+x0]+ax*mean63[y0*MX+x1])+ay*((1-ax)*mean63[y1*MX+x0]+ax*mean63[y1*MX+x1]);}
-  return {P,ny,nx,left:flip};}
+  const py=2,px=1,ny2=ny+2*py,nx2=nx+2*px,P2=new Float32Array(ny2*nx2);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)P2[(j+py)*nx2+i+px]=P[j*nx+i];   // margin, so the insole outline is not cut at the edge of the map
+  return {P:P2,ny:ny2,nx:nx2,left:flip};}
 function fpDraw(A){const c=$('fpCanvas');c.width=A.RW;c.height=A.RH;const g=c.getContext('2d'),im=g.createImageData(A.RW,A.RH);
   for(let i=0;i<A.RW*A.RH;i++){let v=A.R[i],r=v,gg=v,b=v;if(A.contact[i]){r=r*0.45+60*0.55;gg=gg*0.45+200*0.55;b=b*0.45+120*0.55;}im.data[4*i]=r;im.data[4*i+1]=gg;im.data[4*i+2]=b;im.data[4*i+3]=255;}
   g.putImageData(im,0,0);const k=FP.PXMM,P=(s,u)=>[A.F.c[0]+(s*A.F.a[0]+u*A.F.p[0])*k,A.F.c[1]+(s*A.F.a[1]+u*A.F.p[1])*k];
